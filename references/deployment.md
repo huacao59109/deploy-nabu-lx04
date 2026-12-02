@@ -2,7 +2,7 @@
 
 ## 选择语音模式
 
-本包只有一个 `assets/Nabu-LX04.apk`，版本 0.10-skill（versionCode 10），包名 `dev.herald.lx04`。从技能目录运行 `python scripts/prepare.py verify` 校验签名 APK 文件的固定 SHA-256。已有 SP5.5 直接部署。覆盖升级时 Hermes 沿用原设置；0.3 已配置的豆包双模型自动按中配运行，HA 默认为关闭。0.4 至 0.9 的聊天、Seed Pro 及已启用的 HA 配置均可沿用。通话角色默认使用表情球。用户可在 Nabu LX04 设置中自行打开“通话角色使用「龙珠 · 18号」”，下次唤醒时生效。
+本包只有一个 `assets/Nabu-LX04.apk`，版本 0.11-skill（versionCode 11），包名 `dev.herald.lx04`。从技能目录运行 `python scripts/prepare.py verify` 校验签名 APK 文件的固定 SHA-256。已有 SP5.5 直接部署。覆盖升级时 Hermes 沿用原设置；0.3 已配置的豆包双模型自动按中配运行，HA 默认为关闭。0.4 至 0.10 的聊天、Seed Pro 及已启用的 HA 配置均可沿用。通话角色默认使用表情球。用户可在 Nabu LX04 设置中自行打开“通话角色使用「龙珠 · 18号」”，下次唤醒时生效。
 
 新装首次打开设置页默认显示「标准档」。按问诊推荐点页面顶部的档位，表单会随选择切换。两档豆包勾选 HA 且地址为空时，音箱查找约 4–10 秒。一台自动预填，多台点选匹配的名称和地址，零台可重试或手填；未知地址按[发现零台时如何找回地址](preflight.md)从已登录的 HA 手机应用、浏览器或路由器/NAS 查找。已有地址保留，可按查找按钮重新选择；确认目标后点验证才会使用令牌。
 
@@ -51,7 +51,7 @@ adb -s $serial shell pm path com.xiaomi.micolauncher
 
 **三档必做**：现在执行[刷后默认设置](post-flash.md)，完成独立米家停用和无线 SSH 密钥登录，再返回此处安装 Nabu。
 
-先保存以下命令输出，供原样回退，尤其注意属性原为空、app-op 无记录也是有效值。
+已有 Nabu 时，先用 `adb -s $serial shell cmd appops get dev.herald.lx04 SYSTEM_ALERT_WINDOW` 记录升级前的悬浮窗权限。先保存以下命令输出，供原样回退，尤其注意属性原为空、app-op 无记录也是有效值。
 
 ```powershell
 adb -s $serial shell getprop persist.mi.aivs.ip
@@ -60,11 +60,13 @@ adb -s $serial shell cmd appops get com.xiaomi.micolauncher SYSTEM_ALERT_WINDOW
 adb -s $serial shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME
 adb -s $serial install -r -g $apk
 adb -s $serial shell pm grant dev.herald.lx04 android.permission.READ_LOGS
+adb -s $serial shell cmd appops set dev.herald.lx04 SYSTEM_ALERT_WINDOW allow
+adb -s $serial shell cmd appops get dev.herald.lx04 SYSTEM_ALERT_WINDOW
 adb -s $serial shell dumpsys package dev.herald.lx04 | Select-String 'READ_LOGS|RECORD_AUDIO'
 adb -s $serial shell pm path dev.herald.lx04
 ```
 
-检查每条退出状态、安装 Success、两项权限 granted=true。按 `pm path` 返回的实际路径执行 `adb -s $serial shell sha256sum <实际的base.apk路径>`，与主机 `Get-FileHash $apk` 比较。如果覆盖安装报告签名不匹配，保留原应用数据，优先取得同证书构建；只有明确接受清除登录和数据才卸载重装。打开下列设置页，完成所选档位的验证后再接管；失败时保留原有工作配置。
+检查每条退出状态、安装 Success、READ_LOGS 与 RECORD_AUDIO 均为 granted=true，Nabu 的 SYSTEM_ALERT_WINDOW 为 allow。此项用于通话时在原厂桌面上显示表情和字幕，首次安装和覆盖升级都要核对。按 `pm path` 返回的实际路径执行 `adb -s $serial shell sha256sum <实际的base.apk路径>`，与主机 `Get-FileHash $apk` 比较。如果覆盖安装报告签名不匹配，保留原应用数据，优先取得同证书构建；只有明确接受清除登录和数据才卸载重装。打开下列设置页，完成所选档位的验证后再接管；失败时保留原有工作配置。
 
 ```powershell
 adb -s $serial shell am start -n dev.herald.lx04/dev.hermeskotlin.lx04.SetupActivity --ez settings true
@@ -82,7 +84,7 @@ adb -s $serial shell am start -n com.xiaomi.micolauncher/.Launcher
 adb -s $serial shell dumpsys activity services dev.herald.lx04
 ```
 
-再次查询两个 app-op 及 HOME，核对 Nabu 的 SpeakerService 正在前台运行。原机桌面申请悬浮权限时保持关闭，首次配置处理完返回桌面。若用户要撤回接管，按部署前记录分别恢复属性及两项 app-op，无原设置的 app-op 用 default。原属性为空时，PowerShell 用 `adb -s $serial shell "setprop persist.mi.aivs.ip ''"` 并回读。再重启原厂桌面。要停用 Nabu 可 `pm disable-user --user 0 dev.herald.lx04`，需要恢复时 `pm enable dev.herald.lx04`。已接管设备更新不应把当前的 ignore 或回环地址误当成原厂基线。
+再次查询 Nabu 和原厂桌面的三项 app-op 及 HOME，核对 Nabu 的 SpeakerService 正在前台运行。原机桌面申请悬浮权限时保持关闭，首次配置处理完返回桌面。若用户要撤回接管，按部署前记录分别恢复属性、原厂桌面的两项 app-op 及 Nabu 的悬浮窗 app-op，无原设置的 app-op 用 default。原属性为空时，PowerShell 用 `adb -s $serial shell "setprop persist.mi.aivs.ip ''"` 并回读。再重启原厂桌面。要停用 Nabu 可 `pm disable-user --user 0 dev.herald.lx04`，需要恢复时 `pm enable dev.herald.lx04`。已接管设备更新不应把当前的 ignore 或回环地址误当成原厂基线。
 
 ## 重启后确认桌面和语音接管
 
@@ -92,13 +94,14 @@ adb -s $serial shell dumpsys activity services dev.herald.lx04
 adb -s $serial shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME
 adb -s $serial shell cmd appops get com.xiaomi.micolauncher PLAY_AUDIO
 adb -s $serial shell cmd appops get com.xiaomi.micolauncher SYSTEM_ALERT_WINDOW
+adb -s $serial shell cmd appops get dev.herald.lx04 SYSTEM_ALERT_WINDOW
 adb -s $serial shell getprop persist.mi.aivs.ip
 adb -s $serial shell dumpsys activity services dev.herald.lx04 | Select-String 'SpeakerService|isForeground'
 adb -s $serial shell dumpsys activity activities | Select-String 'mResumedActivity'
 adb -s $serial logcat -d -s 'NabuLX04:I' '*:S' | Select-String '开机已返回原厂待机桌面'
 ```
 
-核对 HOME 为原厂 MicoLauncher、两项 app-op 均为 ignore、云端语音地址为 127.0.0.1，SpeakerService 已启动。用新启动周期的顶层界面和实际屏幕判断；日志标记只在自动退出权限页时产生。若页面持续停留，先核对目标包、当前启动周期、READ_LOGS 授权和语音是否已启用。修正后正常重启复验。不要为消除这一页授予悬浮权限或屏蔽系统设置。旧测试机若把 Nabu 设为 HOME 或曾停用原桌面，先核实已有改动，再恢复已确认的原厂桌面和原生唤醒基线。
+核对 HOME 为原厂 MicoLauncher、MicoLauncher 的两项 app-op 均为 ignore、Nabu 的 SYSTEM_ALERT_WINDOW 为 allow、云端语音地址为 127.0.0.1，SpeakerService 已启动。用新启动周期的顶层界面和实际屏幕判断；日志标记只在自动退出权限页时产生。若页面持续停留，先核对目标包、当前启动周期、READ_LOGS 授权和语音是否已启用。修正后正常重启复验。不要为消除这一页授予 MicoLauncher 悬浮权限或屏蔽系统设置。旧测试机若把 Nabu 设为 HOME 或曾停用原桌面，先核实已有改动，再恢复已确认的原厂桌面和原生唤醒基线。
 
 ## 真机验收和定位
 
@@ -108,7 +111,7 @@ adb -s $serial logcat -d -s 'NabuLX04:I' '*:S' | Select-String '开机已返回�
 | 让它慢慢数数，中途纠正，接着追问 | 正常插话能让出话轮、追问不用重唤醒。家人旁聊单独测试有没有误停、误答或误派；绿色字幕显示旁聊本身符合设计。 |
 | LX04 获选后提一个容易触发原厂卡片的问题 | 一句唤醒应答可保留；随后只有 Nabu 回答并显示内容。无原厂公式卡片、重复朗读或“这个问题我还在学习”字幕。在支持图片的标准档让 Hermes 显示图片，再说“把图片关掉”，确认恢复大球并能直接追问。 |
 | 在日常音量播报时安静片刻，再开口插话 | 静听时无自问自答，人声能打断且第一句话听清。标准档使用 WebRTC 软件回声消除；豆包使用通话录音源，并在平台支持时启用系统 AEC，以实听判断。 |
-| 挂断后再做两轮原生唤醒；有第二台时交替靠近 | 不点屏、不重开应用。LX04 两次获选均能听清新一句，挂断后回原厂待机；靠近另一台只有另一台回答。借此验证 Nabu 已释放录放音与音频焦点，原生麦克风能接回。 |
+| 靠近 LX04 唤醒，通话画面保持约 10 秒后说「挂断」，回到待机再唤醒并问一个简短问题；有第二台时另测就近仲裁 | 不点屏、不重开应用。LX04 两次获选都显示通话角色，第二次也有语音回答，挂断后回原厂待机；靠近另一台只有另一台回答。借此验证 Nabu 已释放录放音与音频焦点，原生麦克风能接回。 |
 | 标准档：提出用户环境中可核对的只读 Hermes 任务 | 看 Hermes 图标、任务实际到达与结果。动态记录可从 logcat 的 LiveCallLifecycle、NabuLX04 查 model_handoff、match_accepted、submit_Sent 及任务结束。只说“查一下”不足以验收。 |
 | 中配已启用 Seed Pro：先闲聊，再用明确数据提一道多步比较题，追问进度 | 闲聊预期零次推理；复杂题查 `NabuLX04` 的 `Seed Pro dispatch` 一次及 `Seed Pro result`，听取同一语音会话的真实结论。记录是否误派、漏派或重复。未配置 HA 时，要求控制设备应说明能力范围。 |
 | 中配已启用 Seed Pro：在推理过程中挂断，重新唤醒后另问一题 | 原通话的迟到结论不会在待机或新会话中播报。验证远场、插话和旁聊时分别记录听感，离线回放不能证明真机回声消除或模型选路效果。 |
@@ -120,3 +123,5 @@ adb -s $serial logcat -d -s 'NabuLX04:I' '*:S' | Select-String '开机已返回�
 - 无唤醒：先检查 READ_LOGS、SpeakerService、Wi-Fi、原厂 HOME 和仲裁。原厂 `from(0)=VPM` 只是听到唤醒；本机获选还有 `from(1)=MDSPPECH ... WAKEUP_NORMAL` 及 TtsCard 有声唤醒事件，另一台获选可见 WAKEUP_CANCEL。不要为了使其开通就绕过仲裁。
 - 已唤醒但无回答：标准档查登录/profile、网关和 WebRTC；豆包两档查 Seeduplex 授权、网络和音频输出。仅启用 Seed Pro 时需要排查方舟推理权限；豆包控灯失败查音箱到 HA 的连接、令牌及 Assist 可见实体；标准档查 Hermes profile、工具权限和 Hermes 到 HA 的连接。系统提示音也无声时，先看 `dumpsys audio` 的设备和静音状态；可用独立媒体播放做对照。请勿因无声就重刷。
 - 有回答无派发：把 model_handoff、匹配/过滤、submit_Sent、任务结束分开定位，保留事件时间和 ID，日志中避免打印家庭对话正文、凭据或密钥。
+
+若第一次通话正常，第二次只有小爱应答，先在重开 Nabu 前检查 `adb -s $serial shell dumpsys package dev.herald.lx04` 中用户 0 的 `stopped` 及前台服务状态。核对 Nabu 的悬浮窗为 `allow`、MicoLauncher 的为 `ignore`。修正权限后，通过上文的应用入口恢复监听，再完整复测两轮。
