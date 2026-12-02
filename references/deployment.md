@@ -49,7 +49,7 @@ adb -s $serial shell pm path com.xiaomi.micolauncher
 
 已核验的 SP5.5 镜像 system.img 中读取到指纹 `XiaoAiTongXue/mi_lx04/mi_lx04:8.1.0/O11019/1626056297:user/test-keys`，其中 /system/build.prop 的 SHA-256 为 `DA6F2CDCC76B134D93FEFDF7BE4BBF80561DE8EB8A42A5D657B475A6B2A5043D`。确认机型 mi_lx04、API 27、支持 armeabi-v7a、boot_completed 为 1。指纹和文件哈希只核对该构建的系统属性，不证明所有分区逐字节相同。对没有刷写记录但这些特征相符的设备，先验证原生仲裁、所需权限及接管能力，能运行即走部署路径。读数不同须先查当前 ROM 的来源，不自动重刷。
 
-**三档必做**：现在执行[刷后默认设置](post-flash.md)，完成独立米家停用和无线 SSH 密钥登录，再返回此处安装 Nabu。
+**三档必做**：现在执行[刷后默认设置](post-flash.md)，完成独立米家停用、[Mesh 网关检查与修复](mesh-gateway.md)及无线 SSH 密钥登录，再返回此处安装 Nabu。
 
 已有 Nabu 时，先用 `adb -s $serial shell cmd appops get dev.herald.lx04 SYSTEM_ALERT_WINDOW` 记录升级前的悬浮窗权限。先保存以下命令输出，供原样回退，尤其注意属性原为空、app-op 无记录也是有效值。
 

@@ -1,6 +1,6 @@
-# SP5.5 首启后的两项必做工作
+# SP5.5 刷后默认设置
 
-刚刷好的音箱和已刷 SP5.5 的三档部署都走这里。在[安装与验收](deployment.md)中选定已授权的 USB 序列号 `$serial`、核实 ROM、完成 Wi-Fi 初始化和原生唤醒基线后执行。重复部署时先复用并验证现有设置。两项分别记录结果；其中一项受阻，继续能执行的另一项，报告具体缺项。
+刚刷好的音箱和已刷 SP5.5 的三档部署都走这里。在[安装与验收](deployment.md)中选定已授权的 USB 序列号 `$serial`、核实 ROM、完成 Wi-Fi 初始化和原生唤醒基线后执行。重复部署时先复用并验证现有设置。分别记录独立米家、Mesh 网关和 SSH 的结果；某项受阻时继续其他可执行的步骤。
 
 ## 停止米家并禁止自启
 
@@ -13,6 +13,10 @@ if ($LASTEXITCODE -ne 0) { throw '米家停用或验证失败，请保留实际�
 ```
 
 保存第一行的初始状态。以后用户要求恢复时，原来 `enabled=0` 用 `adb -s $serial shell pm default-state --user 0 com.xiaomi.smarthome`，原来显式启用（`enabled=1`）用 `pm enable --user 0 com.xiaomi.smarthome`。原为“使用前停用”（enabled=4）则用 `pm disable-until-used --user 0 com.xiaomi.smarthome` 恢复；原已持久停用或未安装的保持原样。上述 pm 命令均在同一目标的 ADB shell 中执行。若系统报告权限不足，检查当前授权的管理终端；不要通过删除系统 APK 处理。
+
+## 检查蓝牙 Mesh 网关
+
+在同一台音箱上执行[Mesh 网关检查与修复](mesh-gateway.md)。仅已验证的 0038 与桌面错配时更新独立网关组件。已安装 0039 时跳过下载，用户可保留原开关选择。网关仅承担米家蓝牙 Mesh 通信，Nabu 的 HA 接入按所选语音档位另行验证。
 
 ## 配置无线 SSH
 
@@ -75,6 +79,6 @@ if ($LASTEXITCODE -ne 0) { throw '局域网密钥登录失败' }
 
 ## 重启验收
 
-与 Nabu 的首次重启验收合并做一次。等系统正常启动、Wi-Fi 恢复后，在管理电脑上再次通过**局域网地址**执行上述 SSH 登录，期间不要手动启动 SimpleSSHD。若 DHCP 换址，核对新地址并验证原主机指纹。用同一已授权 ADB 目标执行 `python scripts/post_flash.py check-mijia --serial $serial`，确认包已停用且无进程，或原本未安装。最后实测「小爱同学」与就近唤醒。仅能验包、未重启或缺少实际设备时，将相应项记为待验。
+与 Nabu 的首次重启验收合并做一次。等系统正常启动、Wi-Fi 恢复后，在管理电脑上再次通过**局域网地址**执行上述 SSH 登录，期间不要手动启动 SimpleSSHD。若 DHCP 换址，核对新地址并验证原主机指纹。用同一已授权 ADB 目标执行 `python scripts/post_flash.py check-mijia --serial $serial`，确认包已停用且无进程，或原本未安装。复查 Mesh 组件和用户选择的开关状态，最后实测「小爱同学」与就近唤醒。仅能验包、未重启或缺少实际设备时，将相应项记为待验。
 
 如用户要求撤销本次新增的 SSH，可在 SimpleSSHD 关闭 Start on Boot 并点 Stop；保留用户原有服务和密钥。
