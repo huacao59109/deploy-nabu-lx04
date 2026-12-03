@@ -1,4 +1,4 @@
 interface:
   display_name: "LX04 语音助手部署"
-  short_description: "先了解设备、模型和网络条件，再按需刷机并用同一 APK 部署三档语音助手"
-  default_prompt: "用 $deploy-nabu-lx04 帮我评估现有配置，选好方案后部署 Nabu。"
+  short_description: "先选双词共存或原生词接管，再选语音档位，按需刷写 SP5.5 并部署"
+  default_prompt: "用 $deploy-nabu-lx04 帮我评估现有配置，对比共存版和接管版，选好唤醒方式和模型档位后部署 Nabu。"

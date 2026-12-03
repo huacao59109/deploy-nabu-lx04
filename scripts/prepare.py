@@ -18,11 +18,12 @@ from pathlib import Path
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 HASHES = {
     "Nabu-LX04.apk": "029B73382D629E09E723469D5D872ADED9B1BC305187BADE5027E3F5340C1EB6",
+    "Nabu-LX04-coexist.apk": "E846C16A129B63D81555CA3F17DF3ADCAC79910E0C7D59D4C478BAD4AE7C81A0",
     "lx04-flashtool.zip": "6135D30E12B511C81A6DEAA276DCA64F8A233FD7BDE23DE23D84864A5405BCF0",
     "mtk-driver.zip": "D76375C7BF4917AA70A4127B4369A7A2E82271B64B8CED39E58C36A6A8E8504B",
     "sp5.5-image.zip": "2ACDCFA7E4FDD113A49ADDB16590E3A854C580AC6225F8D8F15A6441A43C1D0F",
 }
-APK = "Nabu-LX04.apk"
+APKS = {"coexist": "Nabu-LX04-coexist.apk", "takeover": "Nabu-LX04.apk"}
 MATERIALS = {
     "firmware": ("sp5.5-image.zip", "/lx04/rom/官改/sp5.5-image.zip", 812625438),
     "tool": ("lx04-flashtool.zip", "/tools/Lx04官方刷机工具.zip", 60267735),
@@ -32,14 +33,15 @@ CACHE = Path(os.environ.get("LOCALAPPDATA", Path.home() / ".cache")) / "Nabu-LX0
 USER_AGENT = "Mozilla/5.0 (Nabu LX04 deployment)"
 
 
-def check(path, expected):
+def check(path, expected, *, announce=True):
     digest = hashlib.sha256()
     with path.open("rb") as stream:
         for block in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(block)
     if digest.hexdigest().upper() != expected:
         raise ValueError(f"Unexpected SHA-256: {path}")
-    print(f"OK {path.name}")
+    if announce:
+        print(f"OK {path.name}")
 
 
 def unique(folder, name):
@@ -218,6 +220,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("verify")
+    commands.add_parser("select-apk").add_argument("wake", choices=APKS)
     staging = commands.add_parser("stage")
     staging.add_argument("directory", type=Path)
     staging.add_argument("--with-driver", action="store_true")
@@ -231,7 +234,12 @@ if __name__ == "__main__":
         if args.command == "check-gpt":
             check_gpt(args.readback)
         elif args.command == "verify":
-            check(ASSETS / APK, HASHES[APK])
+            for name in APKS.values():
+                check(ASSETS / name, HASHES[name])
+        elif args.command == "select-apk":
+            name = APKS[args.wake]
+            check(ASSETS / name, HASHES[name], announce=False)
+            print(f"assets/{name}")
         elif args.command == "fetch":
             print(fetch(args.material, args.cache))
         else:

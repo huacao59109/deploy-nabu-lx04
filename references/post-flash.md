@@ -79,6 +79,6 @@ if ($LASTEXITCODE -ne 0) { throw '局域网密钥登录失败' }
 
 ## 重启验收
 
-与 Nabu 的首次重启验收合并做一次。等系统正常启动、Wi-Fi 恢复后，在管理电脑上再次通过**局域网地址**执行上述 SSH 登录，期间不要手动启动 SimpleSSHD。若 DHCP 换址，核对新地址并验证原主机指纹。用同一已授权 ADB 目标执行 `python scripts/post_flash.py check-mijia --serial $serial`，确认包已停用且无进程，或原本未安装。复查 Mesh 组件和用户选择的开关状态，最后实测「小爱同学」与就近唤醒。仅能验包、未重启或缺少实际设备时，将相应项记为待验。
+与 Nabu 的首次重启验收合并做一次。等系统正常启动、Wi-Fi 恢复后，在管理电脑上再次通过**局域网地址**执行上述 SSH 登录，期间不要手动启动 SimpleSSHD。若 DHCP 换址，核对新地址并验证原主机指纹。用同一已授权 ADB 目标执行 `python scripts/post_flash.py check-mijia --serial $serial`，确认包已停用且无进程，或原本未安装。复查 Mesh 组件和用户选择的开关状态，最后实测「小爱同学」与就近仲裁。共存版还要测试原生小爱报时和「你好问问」单独进入 Nabu。仅能验包、未重启或缺少实际设备时，将相应项记为待验。
 
 如用户要求撤销本次新增的 SSH，可在 SimpleSSHD 关闭 Start on Boot 并点 Stop；保留用户原有服务和密钥。

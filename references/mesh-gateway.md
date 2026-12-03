@@ -4,7 +4,7 @@
 
 ## 检查与安装
 
-从 skill 根目录执行。完整部署时沿用已选定的 ADB 序列号 `$serial`。单独修复时先按[安装、登录、接管](deployment.md#安装登录接管)准备 ADB 并授权电脑，再在 PowerShell 选择目标：
+从 skill 根目录执行。完整部署时沿用已选定的 ADB 序列号 `$serial`。单独修复时先按[两版共用的安装与登录](deployment.md#两版共用的安装与登录)准备 ADB 并授权电脑，再在 PowerShell 选择目标：
 
 ```powershell
 adb devices -l
