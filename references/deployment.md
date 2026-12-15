@@ -2,7 +2,11 @@
 
 ## 选择语音模式
 
-先让用户选唤醒方式。**共存版**使用 `assets/Nabu-LX04-coexist.apk`（0.15.0-coexist），**接管版**使用 `assets/Nabu-LX04.apk`（0.15.0-skill）。两者的包名、签名和 versionCode 14 相同，同一台音箱安装一种。两版都支持标准、中配、低配。在技能目录用 `python scripts/prepare.py verify` 校验两个 APK。已有 SP5.5 直接部署。覆盖升级时 Hermes 沿用原设置；0.3 已配置的豆包双模型自动按中配运行，HA 默认为关闭。0.4 至 0.10 的聊天、Seed Pro 及已启用的 HA 配置均可沿用。
+先让用户选唤醒方式。**共存版**使用 `assets/Nabu-LX04-coexist.apk`（0.15.1-coexist），**接管版**使用 `assets/Nabu-LX04.apk`（0.15.1-skill）。两者的包名、签名和 versionCode 14 相同，同一台音箱安装一种。两版都支持标准、中配、低配。在技能目录用 `python scripts/prepare.py verify` 校验两个 APK。已有 SP5.5 直接部署。覆盖升级时 Hermes 沿用原设置；0.3 已配置的豆包双模型自动按中配运行，HA 默认为关闭。0.4 至 0.10 的聊天、Seed Pro 及已启用的 HA 配置均可沿用。
+
+共存版和接管版的标准档会同时准备 Hermes 网关和 WebRTC，收到 GPT-Live 的 `session.started` 后才提示可以说话。待机时不会预建语音会话。
+
+排查唤醒慢时，分别记录重启后第一通和随后两通。在 `LiveCallLifecycle` 中按同一通的 `id` 核对 `wake_to_ready_ms`（本地确认唤醒到通话就绪）和 `wake_to_tone_ms`（到系统接受播放提示音的请求，静音时没有此项）。这两个时间均不包含说出唤醒词的时间。若需定位耗时，比较 `gateway_ready` 和 `offer_ready`，再看 `session_request` 至 `answer_received`、`channel_OPEN` 至 `session_started` 的间隔。
 
 标准档的两种唤醒方式都支持 Hermes 任务进度。任务执行中可问「查到哪了」，核对同一任务只提交一次。任务开始约 20 秒仍无反馈时，Nabu 会向实时模型发送进度提醒。连续 60 秒没有新进展时，再提示一次。单步超时与整项失败分开报告。需要密码或验证码时，请到可信设备的 Hermes 聊天中处理，不要对音箱口述。
 
