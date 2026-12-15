@@ -2,7 +2,11 @@
 
 ## 选择语音模式
 
-先让用户选唤醒方式。**共存版**使用 `assets/Nabu-LX04-coexist.apk`（0.14.0-coexist），**接管版**使用 `assets/Nabu-LX04.apk`（0.14.0-skill）。两者的包名、签名和 versionCode 13 相同，同一台音箱安装一种。两版都支持标准、中配、低配。在技能目录用 `python scripts/prepare.py verify` 校验两个 APK。已有 SP5.5 直接部署。覆盖升级时 Hermes 沿用原设置；0.3 已配置的豆包双模型自动按中配运行，HA 默认为关闭。0.4 至 0.10 的聊天、Seed Pro 及已启用的 HA 配置均可沿用。
+先让用户选唤醒方式。**共存版**使用 `assets/Nabu-LX04-coexist.apk`（0.15.0-coexist），**接管版**使用 `assets/Nabu-LX04.apk`（0.15.0-skill）。两者的包名、签名和 versionCode 14 相同，同一台音箱安装一种。两版都支持标准、中配、低配。在技能目录用 `python scripts/prepare.py verify` 校验两个 APK。已有 SP5.5 直接部署。覆盖升级时 Hermes 沿用原设置；0.3 已配置的豆包双模型自动按中配运行，HA 默认为关闭。0.4 至 0.10 的聊天、Seed Pro 及已启用的 HA 配置均可沿用。
+
+标准档的两种唤醒方式都支持 Hermes 任务进度。任务执行中可问「查到哪了」，核对同一任务只提交一次。任务开始约 20 秒仍无反馈时，Nabu 会向实时模型发送进度提醒。连续 60 秒没有新进展时，再提示一次。单步超时与整项失败分开报告。需要密码或验证码时，请到可信设备的 Hermes 聊天中处理，不要对音箱口述。
+
+验收时可在 logcat 的 LiveCallLifecycle 中核对 task_query_sent、task_waiting_sent 或 task_stalled_sent。这些记录只表明状态已发往实时模型，实际结果以 Hermes 回执为准。
 
 在 Nabu LX04 设置的「通话角色」中选择表情球、龙珠 · 18号、皮卡丘、可爱男孩或可爱女孩，下次唤醒生效。首次使用默认选中表情球，升级保留原有选择。四个角色根据通话状态眨眼、思考，播报时口型跟随声音，只有表情球启用情绪识别。
 

@@ -77,6 +77,8 @@ https://github.com/huacao59109/deploy-nabu-lx04
 | 中配 | 豆包 Seeduplex 语音，启用 Seed Pro 复杂推理时另配方舟 Key 和模型 ID | LX04 可直接发现并接入 HA |
 | 低配 | 一个已开通 Seeduplex 的豆包语音 Key，用于日常对话和控灯 | LX04 可直接发现 HA，确认地址后填写 HA 令牌 |
 
+使用**标准档**时，任务交给 Hermes 后可以直接问「查到哪了」。Nabu 会区分仍在执行、等待你输入、某一步超时和整项失败。任务长时间没有进展时，也会主动提醒。密码和验证码请在可信设备的 Hermes 聊天里填写。
+
 例如，你只有一个豆包 Seeduplex 语音 Key，家里有 HA，主要想聊天、关灯，就选**低配＋HA**。不清楚 HA 地址也可以先选档，稍后让 LX04 查找；确认实例后再填写 HA 令牌。
 
 [轻量部署包](https://github.com/huacao59109/deploy-nabu-lx04/releases/latest/download/deploy-nabu-lx04-lite.zip) 包含两个签名 APK。按唤醒方案选一个安装，模型档位可以在应用内选择。已有 SP5.5 直接走[安装与验收](references/deployment.md)；需要刷写时才按[刷机说明](references/flashing.md)获取并校验材料。两版都按[刷后默认设置](references/post-flash.md)配置局域网 SSH、停用独立米家、检查蓝牙 Mesh。最后实际测试挂断后再次唤醒；共存版还要交替测试两个词。
